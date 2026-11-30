@@ -1,5 +1,65 @@
 # IPTVX FFmpegBuild maintenance
 
+## 3.19.3 integration candidate
+
+The pending merge starts at published fork `3.19.1-iptvx`,
+`bb4b01912dfe72d0e4d8f6d647fc86d5c66f14a7`, and integrates the full upstream
+`3.19.3` tag at `719c466b737f227b491a3a2c63083dbac1969336`. The eight commits
+include the intermediate 3.19.2 release at
+`6169df99e21e80fb20cbda6ec79c634366a28dd0`. The intended fork version is
+`3.19.3-iptvx`.
+
+3.19.2 integrates the reviewed VideoToolbox YADIF and BWDIF patches and
+clears reused color attachments in the GPU fieldmatch filter. Progressive
+YADIF and BWDIF outputs strip field attachments. When the input pool leaves
+its range unspecified, the deinterlacers use the negotiated range to create
+the output pool, including full-range NV12 behind `hwupload`. 3.19.3 brings
+VC-1 / WMV3 frame threading to review round five, covering reference-row
+waits, concealment and repeated slice headers. Its error resilience fix also
+applies to frame-threaded MPEG-4 Part 2.
+
+The base source revisions remain FFmpeg `n8.1.3`, dav1d `1.5.5`, zimg `3.0.6`
+and libzvbi `0.2.46`. The release manifest, license texts and four updated
+patch payloads match the upstream tag. The fork keeps `MinimumOSVersion`
+at iOS/tvOS 16 in the generated framework metadata to match the compiled
+slices. Dynamic Aether names, privacy manifests, LGPL build settings,
+distributed dSYMs and the opt-in FFmpeg `dca` height decoder remain part of
+this integration. Aether continues to use the separate LibTrueHD package for
+TrueHD object rendering.
+
+### 3.19.3 candidate validation
+
+FlowDeck rebuilt all ten Apple platform and architecture configurations using
+Xcode 27.0 (`27A266a`). The local `BUILD-INFO.txt` records the toolchain, the
+merged build script and patch hashes, the four source revisions and working
+diffs, all ten configure records and all 63 binary hashes. The patched FFmpeg
+and libzvbi source digests match the upstream 3.19.3 build record. Independent
+audit verifies the local inputs and installed outputs.
+
+The deployment and linkage checks pass for nine Aether XCFrameworks, 63
+slices, 90 Mach-O architectures, 45 paired dSYM architectures and 21 privacy
+manifests. The binaries retain two-level binding and the existing Aether install
+names. All nine packaging tests pass. The macOS Swift suite reports 58 passes
+and one expected skip for the build variant without DTS:X heights. The four
+updated upstream patch files retain their original bytes, including unified
+diff context whitespace. The whitespace check passes for the other files.
+
+On Apple M4 Max, the rebuilt VideoToolbox BWDIF and YADIF filters each delivered
+80 progressive full-range NV12 frames. Each retained the current HLG tag and
+cleared stale and interlacing attachments, including 27 tagged-to-untagged
+buffer reuses per filter. The independent CPU/Metal IVTC checks against the
+same patched FFmpeg source match in all 63 fixture and option combinations.
+The kernel checks also match all 29,400 compared values across 15,000
+Fieldmatch cases and both values across 288 Decimate cases.
+
+The rebuilt VC-1 and WMV3 decoders delivered 30 progressive VC-1 frames,
+13 interlaced VC-1 frames and 24 WMV3 frames using three public FATE fixtures.
+The delivered payload checksums match the upstream FATE references and each
+other at one, three and eight threads across three flush/replay passes. Six
+runs with damaged VC-1 copies completed. These checks exercise the rebuilt
+macOS libraries and focused fixtures. Physical mobile playback and sanitizer
+coverage require separate evidence.
+
 ## 3.19.1 integration
 
 The release integrates the complete upstream lightweight tag
